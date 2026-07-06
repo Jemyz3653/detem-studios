@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeTem-Studios — маленькая студия, простые приложения</title>
+<meta name="description" content="DeTem-Studios — независимая студия. Лёгкие приложения для Android и Windows: без рекламы, без лишних зависимостей.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23C6FF3D'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-family='Consolas,monospace' font-weight='700' font-size='40' fill='%23141410'%3ED%3C/text%3E%3C/svg%3E">
+<style>
+  /* ============ Основа ============ */
+  :root {
+    --bg: #141412;
+    --bg-raise: #1a1a17;
+    --line: #2b2b26;
+    --line-soft: #23231f;
+    --ink: #ecece6;
+    --ink-dim: #a3a399;
+    --ink-faint: #6d6d64;
+    --accent: #c6ff3d;
+    --accent-dim: rgba(198, 255, 61, .55);
+    --accent-glow: rgba(198, 255, 61, .08);
+    --mono: Consolas, "Cascadia Code", "Cascadia Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --sans: "Segoe UI", "Segoe UI Variable Display", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
+    --radius: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html {
+    overflow-x: clip;
+    scrollbar-gutter: stable;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Фон: тонкая сетка + лаймовое свечение сверху + зерно */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(58% 42% at 72% -6%, var(--accent-glow), transparent 65%),
+      repeating-linear-gradient(0deg, rgba(236, 236, 230, .022) 0 1px, transparent 1px 56px),
+      repeating-linear-gradient(90deg, rgba(236, 236, 230, .022) 0 1px, transparent 1px 56px);
+  }
+  .backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: .05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  ::selection { background: var(--accent); color: #141410; }
+
+  a { color: inherit; }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  .wrap {
+    max-width: 1100px;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4.5vw, 3rem);
+  }
+
+  /* ============ Шапка ============ */
+  .topbar {
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .topbar .wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.1rem;
+  }
+  .brand {
+    font-family: var(--mono);
+    font-size: .95rem;
+    letter-spacing: .02em;
+    text-decoration: none;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .brand b { color: var(--accent); font-weight: 700; }
+  .topnav {
+    display: flex;
+    gap: clamp(.9rem, 3vw, 1.9rem);
+    font-family: var(--mono);
+    font-size: .82rem;
+  }
+  .topnav a {
+    text-decoration: none;
+    color: var(--ink-dim);
+    padding-block: .2rem;
+    border-bottom: 1px solid transparent;
+    transition: color .18s ease, border-color .18s ease;
+  }
+  .topnav a:hover { color: var(--accent); border-bottom-color: var(--accent-dim); }
+
+  /* ============ Hero ============ */
+  .hero {
+    padding-block: clamp(4.5rem, 12vh, 8.5rem) clamp(3.5rem, 9vh, 6.5rem);
+  }
+  .hero-eyebrow {
+    font-family: var(--mono);
+    font-size: .85rem;
+    color: var(--accent);
+    letter-spacing: .04em;
+    margin-bottom: 1.4rem;
+  }
+  .wordmark {
+    font-size: clamp(3.1rem, 12.5vw, 8.75rem);
+    font-weight: 800;
+    line-height: .98;
+    letter-spacing: -.035em;
+    text-wrap: balance;
+    margin-bottom: clamp(1.6rem, 4vw, 2.4rem);
+  }
+  .wordmark .studios { color: var(--ink-dim); }
+  .cursor {
+    display: inline-block;
+    width: .48em;
+    height: .78em;
+    margin-left: .07em;
+    background: var(--accent);
+    transform: translateY(.06em);
+    animation: blink 1.1s steps(1, end) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .tagline {
+    max-width: 34ch;
+    font-size: clamp(1.15rem, 2.6vw, 1.45rem);
+    line-height: 1.45;
+    color: var(--ink-dim);
+    text-wrap: balance;
+  }
+  .tagline strong { color: var(--ink); font-weight: 600; }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.25rem;
+    margin-top: clamp(1.8rem, 4.5vw, 2.6rem);
+  }
+  .btn {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: .88rem;
+    font-weight: 700;
+    letter-spacing: .03em;
+    text-decoration: none;
+    padding: .8rem 1.5rem;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: #141410;
+    border: 1px solid var(--accent);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 32px rgba(198, 255, 61, .22);
+  }
+  .btn:active { transform: translateY(0); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--line);
+  }
+  .btn-ghost:hover {
+    border-color: var(--accent-dim);
+    color: var(--accent);
+    box-shadow: none;
+  }
+
+  .hero-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 2.2rem;
+    margin-top: clamp(3rem, 8vh, 4.5rem);
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--line-soft);
+    font-family: var(--mono);
+    font-size: .82rem;
+    color: var(--ink-faint);
+  }
+  .hero-facts b { color: var(--ink-dim); font-weight: 400; }
+
+  /* Появление hero */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero > .wrap > * {
+      animation: rise .7s cubic-bezier(.2, .7, .3, 1) both;
+    }
+    .hero-eyebrow { animation-delay: .05s; }
+    .wordmark     { animation-delay: .12s; }
+    .tagline      { animation-delay: .22s; }
+    .hero-actions { animation-delay: .32s; }
+    .hero-facts   { animation-delay: .45s; }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: none; }
+    }
+  }
+
+  /* ============ Секции ============ */
+  section { scroll-margin-top: 2.5rem; }
+  .section {
+    padding-block: clamp(3.2rem, 8vh, 5.5rem);
+    border-top: 1px solid var(--line-soft);
+  }
+  .section-tag {
+    font-family: var(--mono);
+    font-size: .8rem;
+    color: var(--accent);
+    letter-spacing: .06em;
+    margin-bottom: .9rem;
+  }
+  .section h2 {
+    font-size: clamp(1.7rem, 4.2vw, 2.5rem);
+    font-weight: 750;
+    letter-spacing: -.02em;
+    line-height: 1.15;
+    margin-bottom: 1.1rem;
+  }
+
+  /* О студии */
+  .about-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: clamp(1.6rem, 5vw, 4rem);
+    align-items: start;
+  }
+  .about-text p { color: var(--ink-dim); max-width: 58ch; }
+  .about-text p + p { margin-top: .9rem; }
+  .about-text strong { color: var(--ink); font-weight: 600; }
+
+  .about-list {
+    list-style: none;
+    font-family: var(--mono);
+    font-size: .86rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-raise);
+    overflow: hidden;
+  }
+  .about-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .85rem 1.1rem;
+    color: var(--ink-dim);
+  }
+  .about-list li + li { border-top: 1px solid var(--line-soft); }
+  .about-list li span:last-child { color: var(--accent); text-align: right; }
+
+  /* ============ Проекты ============ */
+  .projects-note {
+    font-family: var(--mono);
+    font-size: .8rem;
+    color: var(--ink-faint);
+    margin-bottom: 2.2rem;
+  }
+  .cards {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: 1.1rem;
+  }
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: .8rem;
+    padding: 1.4rem 1.4rem 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-raise);
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent-dim);
+    box-shadow: 0 14px 42px rgba(0, 0, 0, .45), 0 0 0 1px rgba(198, 255, 61, .12), 0 10px 44px var(--accent-glow);
+  }
+  .card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .card h3 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: -.01em;
+  }
+  .card-num {
+    font-family: var(--mono);
+    font-size: .78rem;
+    color: var(--ink-faint);
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+  }
+  .badge {
+    font-family: var(--mono);
+    font-size: .72rem;
+    letter-spacing: .04em;
+    padding: .22rem .55rem;
+    border-radius: 5px;
+    border: 1px solid rgba(198, 255, 61, .35);
+    color: var(--accent);
+    background: rgba(198, 255, 61, .06);
+  }
+  .badge-muted {
+    border-color: var(--line);
+    color: var(--ink-dim);
+    background: transparent;
+  }
+  .card p {
+    color: var(--ink-dim);
+    font-size: .97rem;
+    line-height: 1.55;
+  }
+
+  /* ============ Контакты ============ */
+  .contact p { color: var(--ink-dim); max-width: 52ch; }
+  .email-link {
+    display: inline-block;
+    margin-top: 1.4rem;
+    font-family: var(--mono);
+    font-size: clamp(1rem, 3.4vw, 1.5rem);
+    font-weight: 700;
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 2px solid rgba(198, 255, 61, .35);
+    padding-bottom: .25rem;
+    overflow-wrap: anywhere;
+    transition: border-color .18s ease;
+  }
+  .email-link:hover { border-bottom-color: var(--accent); }
+  .contact-hint {
+    margin-top: 1rem;
+    font-family: var(--mono);
+    font-size: .8rem;
+    color: var(--ink-faint);
+  }
+
+  /* ============ Footer ============ */
+  footer {
+    border-top: 1px solid var(--line-soft);
+    padding-block: 2rem 2.6rem;
+  }
+  footer .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .6rem 2rem;
+    font-family: var(--mono);
+    font-size: .78rem;
+    color: var(--ink-faint);
+  }
+
+  /* ============ Мобильные ============ */
+  @media (max-width: 760px) {
+    .about-grid { grid-template-columns: 1fr; }
+    .topnav a:first-child { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cursor { animation: none; }
+    .card, .btn { transition: none; }
+    .card:hover, .btn:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="backdrop" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top">DeTem-Studios<b>_</b></a>
+    <nav class="topnav" aria-label="Основная навигация">
+      <a href="#about">о студии</a>
+      <a href="#projects">проекты</a>
+      <a href="#contact">контакты</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- Hero -->
+  <section class="hero" aria-label="DeTem-Studios">
+    <div class="wrap">
+      <p class="hero-eyebrow">// инди-студия · android &amp; windows</p>
+      <h1 class="wordmark">DeTem&#8209;<br><span class="studios">Studios</span><span class="cursor" aria-hidden="true"></span></h1>
+      <p class="tagline"><strong>Маленькая студия.</strong> Простые приложения, которые просто работают.</p>
+      <div class="hero-actions">
+        <a class="btn" href="#projects">Смотреть проекты&nbsp;&darr;</a>
+        <a class="btn btn-ghost" href="mailto:fortunaarseniy0o0@gmail.com">Написать нам</a>
+      </div>
+      <div class="hero-facts">
+        <span><b>платформы:</b> Android · Windows · Linux</span>
+        <span><b>реклама:</b> 0</span>
+        <span><b>вес приложений:</b> мегабайты, не сотни</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- О студии -->
+  <section class="section" id="about">
+    <div class="wrap">
+      <p class="section-tag">01 / о студии</p>
+      <div class="about-grid">
+        <div class="about-text">
+          <h2>Один разработчик.<br>Никакого лишнего.</h2>
+          <p>DeTem-Studios — независимая студия одного разработчика. Мы делаем <strong>лёгкие приложения для Android и Windows</strong>: лаунчеры, браузеры, сборники игр и утилиты приватности.</p>
+          <p>Без рекламы, без трекеров, без лишних зависимостей. Вес наших приложений измеряется <strong>мегабайтами, а не сотнями</strong> — потому что хорошая программа не обязана быть тяжёлой.</p>
+        </div>
+        <ul class="about-list" aria-label="Принципы студии">
+          <li><span>реклама</span><span>нет</span></li>
+          <li><span>трекеры</span><span>нет</span></li>
+          <li><span>лишние зависимости</span><span>нет</span></li>
+          <li><span>работа офлайн</span><span>где возможно</span></li>
+          <li><span>простота</span><span>всегда</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Проекты -->
+  <section class="section" id="projects">
+    <div class="wrap">
+      <p class="section-tag">02 / проекты</p>
+      <h2>Что мы делаем</h2>
+      <p class="projects-note">* часть проектов — в разработке или закрытой бете</p>
+      <ul class="cards">
+        <li class="card">
+          <div class="card-head"><h3>ГдеБЕНЗ</h3><span class="card-num">/01</span></div>
+          <div class="badges"><span class="badge">Android</span><span class="badge badge-muted">бета</span></div>
+          <p>Заправки рядом и цены на топливо: без рекламы, с точной геолокацией.</p>
+        </li>
+        <li class="card">
+          <div class="card-head"><h3>YesTube</h3><span class="card-num">/02</span></div>
+          <div class="badges"><span class="badge">Android</span></div>
+          <p>Лёгкий клиент YouTube с тремя темами оформления.</p>
+        </li>
+        <li class="card">
+          <div class="card-head"><h3>Offline Games</h3><span class="card-num">/03</span></div>
+          <div class="badges"><span class="badge">Android</span></div>
+          <p>50 офлайн-игр в одном приложении — без интернета и рекламы.</p>
+        </li>
+        <li class="card">
+          <div class="card-head"><h3>ESLauncher</h3><span class="card-num">/04</span></div>
+          <div class="badges"><span class="badge">Windows</span></div>
+          <p>Лаунчер Minecraft — быстрый, аккуратный, без лишнего.</p>
+        </li>
+        <li class="card">
+          <div class="card-head"><h3>Fly&#8209;Browser / CBrowser</h3><span class="card-num">/05</span></div>
+          <div class="badges"><span class="badge">Windows</span></div>
+          <p>Экспериментальные браузеры собственной разработки.</p>
+        </li>
+        <li class="card">
+          <div class="card-head"><h3>AntiSpy&#8209;RE</h3><span class="card-num">/06</span></div>
+          <div class="badges"><span class="badge">Android</span><span class="badge">Windows</span><span class="badge">Linux</span></div>
+          <p>Инструмент защиты от слежки со стороны приложений.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Контакты -->
+  <section class="section" id="contact">
+    <div class="wrap contact">
+      <p class="section-tag">03 / контакты</p>
+      <h2>На связи</h2>
+      <p>Вопросы, идеи, сообщения об ошибках — пишите на почту, читаем всё.</p>
+      <a class="email-link" href="mailto:fortunaarseniy0o0@gmail.com">fortunaarseniy0o0@gmail.com</a>
+      <p class="contact-hint">// отвечаем по мере сил — студия маленькая :)</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>&copy; 2026 DeTem-Studios</span>
+    <span>Неофициальные приложения сторонних сервисов принадлежат их авторам.</span>
+  </div>
+</footer>
+
+</body>
+</html>
