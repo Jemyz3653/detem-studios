@@ -280,7 +280,7 @@
   .cards {
     list-style: none;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
     gap: 1.1rem;
   }
   .card {
@@ -419,9 +419,10 @@
         <a class="btn btn-ghost" href="mailto:fortunaarseniy0o0@gmail.com">Написать нам</a>
       </div>
       <div class="hero-facts">
-        <span><b>платформы:</b> Android · Windows · Linux</span>
+        <span><b>платформы:</b> Android · Windows</span>
         <span><b>реклама:</b> 0</span>
         <span><b>вес приложений:</b> мегабайты, не сотни</span>
+        <span><b>исходный код:</b> открытый</span>
       </div>
     </div>
   </section>
@@ -433,13 +434,15 @@
       <div class="about-grid">
         <div class="about-text">
           <h2>Один разработчик.<br>Никакого лишнего.</h2>
-          <p>DeTem-Studios — независимая студия одного разработчика. Мы делаем <strong>лёгкие приложения для Android и Windows</strong>: лаунчеры, браузеры, сборники игр и утилиты приватности.</p>
+          <p>DeTem-Studios — независимая студия одного разработчика. Мы делаем <strong>лёгкие приложения для Android и Windows</strong>: лаунчеры и утилиты для повседневных задач.</p>
           <p>Без рекламы, без трекеров, без лишних зависимостей. Вес наших приложений измеряется <strong>мегабайтами, а не сотнями</strong> — потому что хорошая программа не обязана быть тяжёлой.</p>
+          <p>Все наши проекты — <strong>с открытым исходным кодом</strong>: можно посмотреть, как всё устроено, и убедиться, что внутри нет ничего лишнего.</p>
         </div>
         <ul class="about-list" aria-label="Принципы студии">
           <li><span>реклама</span><span>нет</span></li>
           <li><span>трекеры</span><span>нет</span></li>
           <li><span>лишние зависимости</span><span>нет</span></li>
+          <li><span>исходный код</span><span>открытый</span></li>
           <li><span>работа офлайн</span><span>где возможно</span></li>
           <li><span>простота</span><span>всегда</span></li>
         </ul>
@@ -452,7 +455,7 @@
     <div class="wrap">
       <p class="section-tag">02 / проекты</p>
       <h2>Что мы делаем</h2>
-      <p class="projects-note">* часть проектов — в разработке или закрытой бете</p>
+      <p class="projects-note">* все проекты — опенсорсные; часть — в разработке или закрытой бете</p>
       <ul class="cards">
         <li class="card">
           <div class="card-head"><h3>ГдеБЕНЗ</h3><span class="card-num">/01</span></div>
@@ -460,29 +463,9 @@
           <p>Заправки рядом и цены на топливо: без рекламы, с точной геолокацией.</p>
         </li>
         <li class="card">
-          <div class="card-head"><h3>YesTube</h3><span class="card-num">/02</span></div>
-          <div class="badges"><span class="badge">Android</span></div>
-          <p>Лёгкий клиент YouTube с тремя темами оформления.</p>
-        </li>
-        <li class="card">
-          <div class="card-head"><h3>Offline Games</h3><span class="card-num">/03</span></div>
-          <div class="badges"><span class="badge">Android</span></div>
-          <p>50 офлайн-игр в одном приложении — без интернета и рекламы.</p>
-        </li>
-        <li class="card">
-          <div class="card-head"><h3>ESLauncher</h3><span class="card-num">/04</span></div>
-          <div class="badges"><span class="badge">Windows</span></div>
-          <p>Лаунчер Minecraft — быстрый, аккуратный, без лишнего.</p>
-        </li>
-        <li class="card">
-          <div class="card-head"><h3>Fly&#8209;Browser / CBrowser</h3><span class="card-num">/05</span></div>
-          <div class="badges"><span class="badge">Windows</span></div>
-          <p>Экспериментальные браузеры собственной разработки.</p>
-        </li>
-        <li class="card">
-          <div class="card-head"><h3>AntiSpy&#8209;RE</h3><span class="card-num">/06</span></div>
-          <div class="badges"><span class="badge">Android</span><span class="badge">Windows</span><span class="badge">Linux</span></div>
-          <p>Инструмент защиты от слежки со стороны приложений.</p>
+          <div class="card-head"><h3>ESLauncher</h3><span class="card-num">/02</span></div>
+          <div class="badges"><span class="badge">Windows</span><span class="badge badge-muted">закрытая бета</span></div>
+          <p>Лаунчер Minecraft — быстрый, аккуратный, без лишнего. Сейчас доступен только участникам закрытой беты.</p>
         </li>
       </ul>
     </div>
